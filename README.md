@@ -4,7 +4,7 @@ Network Configuration Management dashboards for DX NetOps NCM (compliance, devic
 
 > **Generated repository.** This repo is built by [netops-dashboard-factory](https://github.com/DXNETOPS-FieldDev/netops-dashboard-factory) from curated dashboards in netops-dashboard-studio. Do not edit it directly — changes are overwritten on the next release. Open an issue instead.
 
-**Version:** 1.0.0 · **Targets:** enterprise, portal · **Technologies:** ncm, ncm-rest
+**Version:** 1.0.1 · **Targets:** enterprise, portal · **Technologies:** ncm, ncm-rest
 
 ## Dashboards
 
@@ -40,6 +40,36 @@ The portability and build checks passed. The installers, links between dashboard
 - Events, Job Details and the other time-ranged dashboards open at their saved range (7 days or less). If your NCM has had no jobs or network-tagged events in that window, the panels are empty: widen the time range.
 - Problem Reports shows "No data" when NCM has raised no problem reports; that is the correct answer, not an error.
 - The dashboards were checked against NCM 26.4.1. Other versions are untested.
+
+## Create the datasource
+
+Do this once per Grafana, before installing. If your Grafana already has a datasource of the right type that reaches the same system, skip it and use that one.
+
+1. Open the Grafana you are installing into: for Enterprise Grafana its own address; for NetOps Portal the embedded Grafana (Performance → Grafana Dashboards).
+2. Go to Connections → Data sources → Add new data source.
+3. Choose the type named below, enter the settings, then Save & test.
+4. The name is yours to choose. The installer picks the only matching datasource, or asks which one.
+
+### NCM REST (`${DS_NCM}`)
+
+Type: **Infinity** (plugin `yesoreyeram-infinity-datasource`; install it from Connections → Add new connection if it is missing).
+NCM's login tokens last only 15 minutes, so the datasource logs in for itself with **OAuth2 client credentials** and Grafana fetches a
+new token whenever one expires. Do not paste a fixed token.
+
+| Setting | Value |
+|---|---|
+| URL | `https://<ncm-host>:8880/ncm-webapp/rest` |
+| Authentication | OAuth2, grant type **Client Credentials** |
+| Token URL | `https://<ncm-host>:8880/ncm-webapp/rest/api/v1/auth/token` |
+| Client ID / Client secret | any non-empty values (NCM ignores them), for example `grafana` |
+| Additional OAuth2 endpoint parameters | `username` = the NCM user, `password` = that user's password |
+| Allowed hosts | `https://<ncm-host>:8880` |
+| Skip TLS verify | on, if NCM uses a self-signed certificate |
+
+- Use the address the **Grafana server** reaches NCM at. Behind a load balancer or reverse proxy that is often an internal address, not the one in your browser.
+- Use an NCM user that can call the REST API (`/ncm-webapp/rest/api/v1`) and can see the networks and devices you want to report on.
+- If TLS is not trusted and Skip TLS verify is off, every query fails with an x509 error even though Save & test looks fine: that test does
+  not call the NCM API. Open a dashboard to check, not just the test.
 
 ## Install
 
@@ -99,7 +129,7 @@ deploy/portal/netops-dashboard-util.sh logout
 ```
 
 The installer reads `deploy/folder-map.json` + `dashboards/` and remaps `"${DS_NCM}"` using your map.
-Map it to your NCM REST datasource on the Portal's Grafana; if there is none yet, create it there first (Connections → Data sources). Re-running is safe:
+Map it to your NCM REST datasource on the Portal's Grafana; if there is none yet, create it first (see "Create the datasource" above). Re-running is safe:
 dashboards are updated in place. `dashboard-connection.properties` holds your password; it is git-ignored.
 Edit the existing lines of that file (don't add a second copy of a setting), and don't also export the same
 `PORTAL_*` variables in your shell: the installer then stops with exit code 1 and prints nothing.
