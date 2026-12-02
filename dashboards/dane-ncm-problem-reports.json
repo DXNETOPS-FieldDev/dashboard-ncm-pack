@@ -1,0 +1,325 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_NCM",
+      "label": "NCM REST",
+      "description": "",
+      "type": "datasource",
+      "pluginId": "yesoreyeram-infinity-datasource",
+      "pluginName": "Infinity"
+    }
+  ],
+  "__requires": [
+    {
+      "id": "grafana",
+      "name": "Grafana",
+      "type": "grafana",
+      "version": "12.0.1"
+    },
+    {
+      "id": "table",
+      "name": "Table",
+      "type": "panel",
+      "version": ""
+    },
+    {
+      "type": "datasource",
+      "id": "yesoreyeram-infinity-datasource",
+      "name": "Infinity",
+      "version": ""
+    }
+  ],
+  "__elements": {},
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_NCM}"
+      },
+      "description": "Interface IPs used more than once, parsed from each device's latest running config (POST /network/device/configunit/bulk). Devices without a captured config are skipped.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true,
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 18,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "12.0.1",
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "IP Address",
+              "text": "IP Address",
+              "type": "string"
+            },
+            {
+              "selector": "Device Name",
+              "text": "Device Name",
+              "type": "string"
+            },
+            {
+              "selector": "Network",
+              "text": "Network",
+              "type": "string"
+            },
+            {
+              "selector": "Site",
+              "text": "Site",
+              "type": "string"
+            },
+            {
+              "selector": "View",
+              "text": "View",
+              "type": "string"
+            },
+            {
+              "selector": "Interface",
+              "text": "Interface",
+              "type": "string"
+            },
+            {
+              "selector": "Technology Type",
+              "text": "Technology Type",
+              "type": "string"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_NCM}"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "($r := ($m := [${ConfigStateReq:csv}]; $flat := function($a){$reduce($a, $append, [])}; $ifs := $flat($map($[deviceId != \"none\" and $exists(content)], function($c){($dev := $m[deviceId = $c.deviceId][0]; $blocks := $split($replace($c.content, \"\\r\", \"\"), \"\\ninterface \"); $flat($map($filter($blocks, function($v, $i){$i > 0}), function($b){($n := $trim($substringBefore($b, \"\\n\")); $map($match($b, /\\n ip address (\\d+\\.\\d+\\.\\d+\\.\\d+) \\d+\\.\\d+\\.\\d+\\.\\d+/), function($x){{\"IP Address\": $x.groups[0], \"Device Name\": $dev.deviceName, \"Network\": $dev.networkName, \"Site\": $dev.siteName, \"View\": \"\", \"Interface\": $n, \"Technology Type\": ($contains($n, /^Loopback/) ? \"loopback\" : $contains($n, /^Serial/) ? \"ppl\" : $contains($n, /Ethernet/) ? \"ethernet-csmacd\" : $contains($n, /^Tunnel/) ? \"tunnel\" : \"other\")}}))})))})); $ips := $ifs.`IP Address`; $dups := $distinct($filter($ips, function($ip){$count($filter($ips, function($x){$x = $ip})) > 1})); $sort($filter($ifs, function($r){$r.`IP Address` in $dups}), function($a, $b){$a.`IP Address` & $a.`Device Name` > $b.`IP Address` & $b.`Device Name`})); $exists($r) ? $r : [])",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/network/device/configunit/bulk",
+          "url_options": {
+            "body_content_type": "application/json",
+            "body_type": "raw",
+            "data": "[${ConfigStateReq:csv}]",
+            "headers": [],
+            "method": "POST",
+            "params": []
+          }
+        }
+      ],
+      "title": "NCM Problem Reports",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Device Name": 1,
+              "IP Address": 0,
+              "Interface": 5,
+              "Network": 2,
+              "Site": 3,
+              "Technology Type": 6,
+              "View": 4
+            }
+          }
+        }
+      ],
+      "type": "table"
+    }
+  ],
+  "schemaVersion": 41,
+  "tags": [
+    "dashboard-ncm-pack"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": "null",
+        "current": {},
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_NCM}"
+        },
+        "definition": "",
+        "includeAll": true,
+        "multi": false,
+        "name": "Network",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "resourceName",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "resourceKey",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "${DS_NCM}"
+            },
+            "filters": [],
+            "format": "table",
+            "global_query_id": "",
+            "parser": "backend",
+            "root_selector": "",
+            "source": "url",
+            "type": "json",
+            "url": "/api/v1/network",
+            "url_options": {
+              "data": "",
+              "headers": [],
+              "method": "GET",
+              "params": []
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 1,
+        "regex": "",
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_NCM}"
+        },
+        "definition": "",
+        "hide": 2,
+        "includeAll": true,
+        "label": "Config state request",
+        "multi": true,
+        "name": "ConfigStateReq",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "name",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "req",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "${DS_NCM}"
+            },
+            "filters": [],
+            "format": "table",
+            "global_query_id": "",
+            "parser": "backend",
+            "root_selector": "($r := ($d := devices; $r := $d.{\"name\": deviceName, \"req\": $string({\"networkId\": network.resourceKey, \"deviceId\": resourceIdentityInfo.resourceKey, \"stateNumber\": latestConfigurationStateNumber, \"configType\": \"running\", \"deviceName\": deviceName, \"networkName\": network.resourceName, \"siteName\": containingSite.resourceName})}; $append($exists($r) ? $r : [], [{\"name\": \"-\", \"req\": \"{\\\"networkId\\\": \\\"none\\\", \\\"deviceId\\\": \\\"none\\\", \\\"stateNumber\\\": 0, \\\"configType\\\": \\\"running\\\"}\"}])); $exists($r) ? $r : [])",
+            "source": "url",
+            "type": "json",
+            "url": "/api/v1/network/${Network}/devices/info",
+            "url_options": {
+              "body_content_type": "application/json",
+              "body_type": "raw",
+              "data": "{\n \"limit\": 10000,\n \"offset\": 0,\n \"filter\": {\n  \"filterComponents\": [\n   {\n    \"attributeName\": \"deviceName\",\n    \"operator\": \"regex\",\n    \"value\": \".*\"\n   }\n  ]\n }\n}",
+              "headers": [],
+              "method": "POST",
+              "params": []
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 0,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-2d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "NCMProblemReports",
+  "uid": "curated-ncm-rest-2641-ncmproblemreports",
+  "version": 2,
+  "weekStart": ""
+}

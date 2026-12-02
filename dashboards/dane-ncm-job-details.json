@@ -1,0 +1,615 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_NCM",
+      "label": "NCM REST",
+      "description": "",
+      "type": "datasource",
+      "pluginId": "yesoreyeram-infinity-datasource",
+      "pluginName": "Infinity"
+    }
+  ],
+  "__requires": [
+    {
+      "id": "grafana",
+      "name": "Grafana",
+      "type": "grafana",
+      "version": "12.0.1"
+    },
+    {
+      "id": "table",
+      "name": "Table",
+      "type": "panel",
+      "version": ""
+    },
+    {
+      "type": "datasource",
+      "id": "yesoreyeram-infinity-datasource",
+      "name": "Infinity",
+      "version": ""
+    }
+  ],
+  "__elements": {},
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_NCM}"
+      },
+      "description": "REST conversion: POST /api/v1/job/jobsinfo + client-side filters.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "inspect": false,
+            "minWidth": 100
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Job Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "enum.taskStatus.approved": {
+                        "index": 13,
+                        "text": "Approved"
+                      },
+                      "enum.taskStatus.canceled": {
+                        "index": 5,
+                        "text": "Cancelled"
+                      },
+                      "enum.taskStatus.complete_failed": {
+                        "index": 2,
+                        "text": "Failed"
+                      },
+                      "enum.taskStatus.complete_success": {
+                        "index": 1,
+                        "text": "Success"
+                      },
+                      "enum.taskStatus.complete_warning": {
+                        "index": 3,
+                        "text": "Complete with warning"
+                      },
+                      "enum.taskStatus.deleted": {
+                        "index": 10,
+                        "text": "Deleted"
+                      },
+                      "enum.taskStatus.expired": {
+                        "index": 9,
+                        "text": "Expired"
+                      },
+                      "enum.taskStatus.hold": {
+                        "index": 8,
+                        "text": "Hold"
+                      },
+                      "enum.taskStatus.new": {
+                        "index": 7,
+                        "text": "New"
+                      },
+                      "enum.taskStatus.partial_success": {
+                        "index": 0,
+                        "text": "Partially Completed"
+                      },
+                      "enum.taskStatus.pendingapproval": {
+                        "index": 4,
+                        "text": "Pending Approval"
+                      },
+                      "enum.taskStatus.rejected": {
+                        "index": 11,
+                        "text": "Rejected"
+                      },
+                      "enum.taskStatus.running": {
+                        "index": 6,
+                        "text": "Running"
+                      },
+                      "enum.taskStatus.timed_out": {
+                        "index": 12,
+                        "text": "Timed Out"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Job Priority"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "priority.high": {
+                        "index": 2,
+                        "text": "High"
+                      },
+                      "priority.low": {
+                        "index": 0,
+                        "text": "Low"
+                      },
+                      "priority.medium": {
+                        "index": 1,
+                        "text": "Medium"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Content Type"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "contenttype.config": {
+                        "index": 0,
+                        "text": "Config"
+                      },
+                      "contenttype.config_resync": {
+                        "index": 11,
+                        "text": "Config Resync"
+                      },
+                      "contenttype.config_rollback": {
+                        "index": 9,
+                        "text": "Config Rollback"
+                      },
+                      "contenttype.configlet": {
+                        "index": 1,
+                        "text": "Configlet"
+                      },
+                      "contenttype.container_rollback": {
+                        "index": 10,
+                        "text": "Container Rollback"
+                      },
+                      "contenttype.daslet": {
+                        "index": 7,
+                        "text": "Daslet"
+                      },
+                      "contenttype.device_cred_rollout": {
+                        "index": 6,
+                        "text": "Credential Update"
+                      },
+                      "contenttype.device_test_credentials": {
+                        "index": 12,
+                        "text": "Device Test Credentials"
+                      },
+                      "contenttype.template_merge": {
+                        "index": 8,
+                        "text": "Template Merge"
+                      },
+                      "contenttype.termlet": {
+                        "index": 2,
+                        "text": "Command"
+                      },
+                      "contenttype.update_device_boot": {
+                        "index": 4,
+                        "text": "Update Boot Loader"
+                      },
+                      "contenttype.update_device_boot_os": {
+                        "index": 5,
+                        "text": "Update OS/Boot"
+                      },
+                      "contenttype.update_device_os": {
+                        "index": 3,
+                        "text": "Update OS"
+                      }
+                    },
+                    "type": "value"
+                  },
+                  {
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "index": 13,
+                        "text": "NA"
+                      }
+                    },
+                    "type": "special"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Job Scheduled Time"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 229
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 21,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Job Scheduled Time"
+          }
+        ]
+      },
+      "pluginVersion": "12.0.1",
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "Job Number",
+              "text": "Job Number",
+              "type": "string"
+            },
+            {
+              "selector": "Job Name",
+              "text": "Job Name",
+              "type": "string"
+            },
+            {
+              "selector": "Network",
+              "text": "Network",
+              "type": "string"
+            },
+            {
+              "selector": "Job Priority",
+              "text": "Job Priority",
+              "type": "string"
+            },
+            {
+              "selector": "Job Status",
+              "text": "Job Status",
+              "type": "string"
+            },
+            {
+              "selector": "Content Type",
+              "text": "Content Type",
+              "type": "string"
+            },
+            {
+              "selector": "Job Type",
+              "text": "Job Type",
+              "type": "string"
+            },
+            {
+              "selector": "Recurring",
+              "text": "Recurring",
+              "type": "string"
+            },
+            {
+              "selector": "Owner",
+              "text": "Owner",
+              "type": "string"
+            },
+            {
+              "selector": "Approved By",
+              "text": "Approved By",
+              "type": "string"
+            },
+            {
+              "selector": "Job Scheduled Time",
+              "text": "Job Scheduled Time",
+              "type": "timestamp_epoch"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_NCM}"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "($d := jobs; $r := ($known := [\"config\", \"configlet\", \"termlet\", \"resync\", \"update_device_os\", \"update_device_boot\", \"update_device_boot_os\", \"device_cred_rollout\", \"daslet\", \"template_merge\", \"config_rollback\", \"container_rollback\", \"device_test_credentials\"]; $types := [${Type:doublequote}]; $label := function($c){$c = \"config\" ? \"Config\" : $c = \"configlet\" ? \"Configlet\" : $c = \"termlet\" ? \"Command\" : $c = \"resync\" ? \"Config Resync\" : $c = \"update_device_os\" ? \"Update OS\" : $c = \"update_device_boot\" ? \"Update Boot Loader\" : $c = \"update_device_boot_os\" ? \"Update OS/Boot\" : $c = \"device_cred_rollout\" ? \"Credential Update\" : $c = \"daslet\" ? \"Daslet\" : $c = \"template_merge\" ? \"Template Merge\" : $c = \"config_rollback\" ? \"Config Rollback\" : $c = \"container_rollback\" ? \"Container Rollback\" : $c = \"device_test_credentials\" ? \"Device Test Credential\" : $c}; $rows := $d.($all := $append([], taskInfos.actionInfos.contentType); $cts := $count($all) > 0 ? $append([], $distinct($all)) : []; {\"type\": $count($cts) = 0 ? \"none\" : ($cts[0] in $known ? $cts[0] : \"other\"), \"Job Number\": id.resourceName, \"Job Name\": jobName, \"Network\": networkId.resourceName, \"Job Priority\": jobPriority, \"Job Status\": jobStatus, \"Content Type\": $join($append([], $map($cts, $label)), \", \"), \"Job Type\": jobType, \"Recurring\": recurring, \"Owner\": jobOwner, \"Approved By\": approvedBy, \"Job Scheduled Time\": targetTime}); $rows[type in $types]); $exists($r) ? $r : [])",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/job/jobsinfo",
+          "url_options": {
+            "body_content_type": "application/json",
+            "body_type": "raw",
+            "data": "{\n \"limit\": 10000,\n \"offset\": 0,\n \"recurringSeries\": false,\n \"includeTask\": true,\n \"filter\": {\n  \"filterComponents\": [\n   {\n    \"operator\": \"&&\",\n    \"filterComponents\": [\n     {\n      \"attributeName\": \"jobName\",\n      \"operator\": \"regex\",\n      \"value\": \".*\"\n     },\n     {\n      \"attributeName\": \"targetTime\",\n      \"operator\": \">=\",\n      \"value\": \"${__from:date:iso}\"\n     },\n     {\n      \"attributeName\": \"targetTime\",\n      \"operator\": \"<=\",\n      \"value\": \"${__to:date:iso}\"\n     },\n     {\n      \"attributeName\": \"jobPriority\",\n      \"operator\": \"regex\",\n      \"value\": \"^priority\\\\.(${Priority:pipe})$\"\n     },\n     {\n      \"attributeName\": \"jobStatus\",\n      \"operator\": \"regex\",\n      \"value\": \"^enum\\\\.taskStatus\\\\.(${Status:pipe})$\"\n     },\n     {\n      \"attributeName\": \"networkName\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${Network:pipe})$\"\n     }\n    ]\n   }\n  ]\n }\n}",
+            "headers": [],
+            "method": "POST",
+            "params": []
+          }
+        }
+      ],
+      "title": "Job Details Report",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Approved By": 9,
+              "Content Type": 5,
+              "Job Name": 1,
+              "Job Number": 0,
+              "Job Priority": 3,
+              "Job Scheduled Time": 10,
+              "Job Status": 4,
+              "Job Type": 6,
+              "Network": 2,
+              "Owner": 8,
+              "Recurring": 7
+            }
+          }
+        }
+      ],
+      "type": "table"
+    }
+  ],
+  "refresh": false,
+  "schemaVersion": 41,
+  "tags": [
+    "dashboard-ncm-pack"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": ".*",
+        "current": {},
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_NCM}"
+        },
+        "definition": "",
+        "includeAll": true,
+        "multi": true,
+        "name": "Network",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "resourceName",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "resourceName",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "${DS_NCM}"
+            },
+            "filters": [],
+            "format": "table",
+            "global_query_id": "",
+            "parser": "backend",
+            "root_selector": "",
+            "source": "url",
+            "type": "json",
+            "url": "/api/v1/network",
+            "url_options": {
+              "data": "",
+              "headers": [],
+              "method": "GET",
+              "params": []
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 1,
+        "regex": "",
+        "type": "query"
+      },
+      {
+        "allValue": ".*",
+        "current": {},
+        "includeAll": true,
+        "multi": true,
+        "name": "Priority",
+        "options": [],
+        "query": "Low : low,Medium : medium,High : high",
+        "refresh": 1,
+        "regex": "",
+        "type": "custom"
+      },
+      {
+        "allValue": ".*",
+        "current": {},
+        "includeAll": true,
+        "multi": true,
+        "name": "Status",
+        "options": [],
+        "query": "Running : running,Success : complete_success,Partially Completed : partial_success,Cancelled : canceled,Hold : hold,Expired : expired,New : new,Completed With Warning : complete_warning,Timed Out : time_out,Failed : complete_failed,Rejected : rejected,Pending Approval : pendingapproval,Deleted : deleted,Approved : approved",
+        "refresh": 1,
+        "regex": "",
+        "type": "custom"
+      },
+      {
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "includeAll": true,
+        "label": "Content Type",
+        "multi": true,
+        "name": "Type",
+        "options": [
+          {
+            "selected": true,
+            "text": "All",
+            "value": "$__all"
+          },
+          {
+            "selected": false,
+            "text": "Config",
+            "value": "config"
+          },
+          {
+            "selected": false,
+            "text": "Configlet",
+            "value": "configlet"
+          },
+          {
+            "selected": false,
+            "text": "Command",
+            "value": "termlet"
+          },
+          {
+            "selected": false,
+            "text": "Config Resync",
+            "value": "resync"
+          },
+          {
+            "selected": false,
+            "text": "Update OS",
+            "value": "update_device_os"
+          },
+          {
+            "selected": false,
+            "text": "Update Boot Loader",
+            "value": "update_device_boot"
+          },
+          {
+            "selected": false,
+            "text": "Update OS/Boot",
+            "value": "update_device_boot_os"
+          },
+          {
+            "selected": false,
+            "text": "Credential Update",
+            "value": "device_cred_rollout"
+          },
+          {
+            "selected": false,
+            "text": "Daslet",
+            "value": "daslet"
+          },
+          {
+            "selected": false,
+            "text": "Template Merge",
+            "value": "template_merge"
+          },
+          {
+            "selected": false,
+            "text": "Config Rollback",
+            "value": "config_rollback"
+          },
+          {
+            "selected": false,
+            "text": "Container Rollback",
+            "value": "container_rollback"
+          },
+          {
+            "selected": false,
+            "text": "Device Test Credential",
+            "value": "device_test_credentials"
+          },
+          {
+            "selected": false,
+            "text": "None (not a push)",
+            "value": "none"
+          },
+          {
+            "selected": false,
+            "text": "Other",
+            "value": "other"
+          }
+        ],
+        "query": "Config : config,Configlet : configlet,Command : termlet,Config Resync : resync,Update OS : update_device_os,Update Boot Loader : update_device_boot,Update OS/Boot : update_device_boot_os,Credential Update : device_cred_rollout,Daslet : daslet,Template Merge : template_merge,Config Rollback : config_rollback,Container Rollback : container_rollback,Device Test Credential : device_test_credentials,None (not a push) : none,Other : other",
+        "refresh": 1,
+        "regex": "",
+        "type": "custom"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Job Details Report",
+  "uid": "curated-ncm-rest-2641-jobdetailsreport",
+  "version": 1,
+  "weekStart": ""
+}

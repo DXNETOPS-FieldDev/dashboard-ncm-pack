@@ -1,0 +1,821 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_NCM",
+      "label": "NCM REST",
+      "description": "",
+      "type": "datasource",
+      "pluginId": "yesoreyeram-infinity-datasource",
+      "pluginName": "Infinity"
+    }
+  ],
+  "__requires": [
+    {
+      "id": "grafana",
+      "name": "Grafana",
+      "type": "grafana",
+      "version": "12.0.1"
+    },
+    {
+      "id": "table",
+      "name": "Table",
+      "type": "panel",
+      "version": ""
+    },
+    {
+      "type": "datasource",
+      "id": "yesoreyeram-infinity-datasource",
+      "name": "Infinity",
+      "version": ""
+    }
+  ],
+  "__elements": {},
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_NCM}"
+      },
+      "description": "Automation library items across all folders (POST /automationlibrary/folder/items, 8 folder levels). Description, dates and rule details aren't available in bulk over REST.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": false
+            },
+            "inspect": false,
+            "minWidth": 100
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 19,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "12.0.1",
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "Standard Name",
+              "text": "Standard Name",
+              "type": "string"
+            },
+            {
+              "selector": "Type",
+              "text": "Type",
+              "type": "string"
+            },
+            {
+              "selector": "Folder",
+              "text": "Folder",
+              "type": "string"
+            },
+            {
+              "selector": "Resource Key",
+              "text": "Resource Key",
+              "type": "string"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_NCM}"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "($r := ($i := $[id.resourceType in [\"CASTANDARD\"]]; $rows := $map($distinct($i.id.resourceKey), function($k){($r := $i[id.resourceKey = $k][0]; {\"Standard Name\": $r.id.resourceName, \"Type\": $r.id.resourceType = \"COMPLIANCE-POLICY\" ? \"Policy\" : $r.id.resourceType = \"CASTANDARD\" ? \"Standard\" : $r.id.resourceType = \"CATEST\" ? \"RegEx\" : $r.id.resourceType = \"ATTRIBUTE-TEST\" ? \"Attribute\" : $r.id.resourceType, \"Folder\": $r.parentId.resourceName, \"Resource Key\": $k})}); $sort($rows, function($a, $b){$lowercase($a.`Standard Name`) > $lowercase($b.`Standard Name`)})); $exists($r) ? $r : [])",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/automationlibrary/folder/items",
+          "url_options": {
+            "body_content_type": "application/json",
+            "body_type": "raw",
+            "data": "{\"folderIds\": [${LibF0:csv}, ${LibF1:csv}, ${LibF2:csv}, ${LibF3:csv}, ${LibF4:csv}, ${LibF5:csv}, ${LibF6:csv}, ${LibF7:csv}], \"typeFilter\": [\"CASTANDARD\"]}",
+            "headers": [],
+            "method": "POST",
+            "params": []
+          }
+        }
+      ],
+      "title": "Standard Definition Report",
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "config": {
+                  "id": "regex",
+                  "options": {
+                    "value": "^${Standard:regex}$"
+                  }
+                },
+                "fieldName": "Standard Name"
+              }
+            ],
+            "match": "any",
+            "type": "include"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Folder": 2,
+              "Resource Key": 3,
+              "Standard Name": 0,
+              "Type": 1
+            }
+          }
+        }
+      ],
+      "type": "table"
+    }
+  ],
+  "schemaVersion": 41,
+  "tags": [
+    "dashboard-ncm-pack"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_NCM}"
+        },
+        "definition": "",
+        "includeAll": true,
+        "multi": true,
+        "name": "Network",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "resourceName",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "resourceName",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "${DS_NCM}"
+            },
+            "filters": [],
+            "format": "table",
+            "global_query_id": "",
+            "parser": "backend",
+            "root_selector": "",
+            "source": "url",
+            "type": "json",
+            "url": "/api/v1/network",
+            "url_options": {
+              "data": "",
+              "headers": [],
+              "method": "GET",
+              "params": []
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 1,
+        "regex": "",
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_NCM}"
+        },
+        "definition": "",
+        "hide": 2,
+        "includeAll": true,
+        "label": "Library folders, level 0",
+        "multi": true,
+        "name": "LibF0",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "t",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "v",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "${DS_NCM}"
+            },
+            "filters": [],
+            "format": "table",
+            "global_query_id": "",
+            "parser": "backend",
+            "root_selector": "($r := ($[$not($exists(networkId.resourceName)) or networkId.resourceName in [${Network:doublequote}]].{\"t\": id.resourceName, \"v\": $string(id)}); $exists($r) ? $r : [])",
+            "source": "url",
+            "type": "json",
+            "url": "/api/v1/automationlibrary/folder/items",
+            "url_options": {
+              "body_content_type": "application/json",
+              "body_type": "raw",
+              "data": "{}",
+              "headers": [],
+              "method": "POST",
+              "params": []
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_NCM}"
+        },
+        "definition": "",
+        "hide": 2,
+        "includeAll": true,
+        "label": "Library folders, level 1",
+        "multi": true,
+        "name": "LibF1",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "t",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "v",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "${DS_NCM}"
+            },
+            "filters": [],
+            "format": "table",
+            "global_query_id": "",
+            "parser": "backend",
+            "root_selector": "($r := ($map($distinct($append(id[resourceType = \"FOLDER\"], parentId[resourceName = \"System\"]).$string($)), function($s){{\"t\": $s, \"v\": $s}})); $exists($r) ? $r : [])",
+            "source": "url",
+            "type": "json",
+            "url": "/api/v1/automationlibrary/folder/items",
+            "url_options": {
+              "body_content_type": "application/json",
+              "body_type": "raw",
+              "data": "{\"folderIds\": [${LibF0:csv}], \"typeFilter\": [\"FOLDER\"]}",
+              "headers": [],
+              "method": "POST",
+              "params": []
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_NCM}"
+        },
+        "definition": "",
+        "hide": 2,
+        "includeAll": true,
+        "label": "Library folders, level 2",
+        "multi": true,
+        "name": "LibF2",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "t",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "v",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "${DS_NCM}"
+            },
+            "filters": [],
+            "format": "table",
+            "global_query_id": "",
+            "parser": "backend",
+            "root_selector": "($r := ($map($distinct($append(id[resourceType = \"FOLDER\"], parentId[resourceName = \"System\"]).$string($)), function($s){{\"t\": $s, \"v\": $s}})); $exists($r) ? $r : [])",
+            "source": "url",
+            "type": "json",
+            "url": "/api/v1/automationlibrary/folder/items",
+            "url_options": {
+              "body_content_type": "application/json",
+              "body_type": "raw",
+              "data": "{\"folderIds\": [${LibF1:csv}], \"typeFilter\": [\"FOLDER\"]}",
+              "headers": [],
+              "method": "POST",
+              "params": []
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_NCM}"
+        },
+        "definition": "",
+        "hide": 2,
+        "includeAll": true,
+        "label": "Library folders, level 3",
+        "multi": true,
+        "name": "LibF3",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "t",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "v",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "${DS_NCM}"
+            },
+            "filters": [],
+            "format": "table",
+            "global_query_id": "",
+            "parser": "backend",
+            "root_selector": "($r := ($map($distinct($append(id[resourceType = \"FOLDER\"], parentId[resourceName = \"System\"]).$string($)), function($s){{\"t\": $s, \"v\": $s}})); $exists($r) ? $r : [])",
+            "source": "url",
+            "type": "json",
+            "url": "/api/v1/automationlibrary/folder/items",
+            "url_options": {
+              "body_content_type": "application/json",
+              "body_type": "raw",
+              "data": "{\"folderIds\": [${LibF2:csv}], \"typeFilter\": [\"FOLDER\"]}",
+              "headers": [],
+              "method": "POST",
+              "params": []
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_NCM}"
+        },
+        "definition": "",
+        "hide": 2,
+        "includeAll": true,
+        "label": "Library folders, level 4",
+        "multi": true,
+        "name": "LibF4",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "t",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "v",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "${DS_NCM}"
+            },
+            "filters": [],
+            "format": "table",
+            "global_query_id": "",
+            "parser": "backend",
+            "root_selector": "($r := ($map($distinct($append(id[resourceType = \"FOLDER\"], parentId[resourceName = \"System\"]).$string($)), function($s){{\"t\": $s, \"v\": $s}})); $exists($r) ? $r : [])",
+            "source": "url",
+            "type": "json",
+            "url": "/api/v1/automationlibrary/folder/items",
+            "url_options": {
+              "body_content_type": "application/json",
+              "body_type": "raw",
+              "data": "{\"folderIds\": [${LibF3:csv}], \"typeFilter\": [\"FOLDER\"]}",
+              "headers": [],
+              "method": "POST",
+              "params": []
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_NCM}"
+        },
+        "definition": "",
+        "hide": 2,
+        "includeAll": true,
+        "label": "Library folders, level 5",
+        "multi": true,
+        "name": "LibF5",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "t",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "v",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "${DS_NCM}"
+            },
+            "filters": [],
+            "format": "table",
+            "global_query_id": "",
+            "parser": "backend",
+            "root_selector": "($r := ($map($distinct($append(id[resourceType = \"FOLDER\"], parentId[resourceName = \"System\"]).$string($)), function($s){{\"t\": $s, \"v\": $s}})); $exists($r) ? $r : [])",
+            "source": "url",
+            "type": "json",
+            "url": "/api/v1/automationlibrary/folder/items",
+            "url_options": {
+              "body_content_type": "application/json",
+              "body_type": "raw",
+              "data": "{\"folderIds\": [${LibF4:csv}], \"typeFilter\": [\"FOLDER\"]}",
+              "headers": [],
+              "method": "POST",
+              "params": []
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_NCM}"
+        },
+        "definition": "",
+        "hide": 2,
+        "includeAll": true,
+        "label": "Library folders, level 6",
+        "multi": true,
+        "name": "LibF6",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "t",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "v",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "${DS_NCM}"
+            },
+            "filters": [],
+            "format": "table",
+            "global_query_id": "",
+            "parser": "backend",
+            "root_selector": "($r := ($map($distinct($append(id[resourceType = \"FOLDER\"], parentId[resourceName = \"System\"]).$string($)), function($s){{\"t\": $s, \"v\": $s}})); $exists($r) ? $r : [])",
+            "source": "url",
+            "type": "json",
+            "url": "/api/v1/automationlibrary/folder/items",
+            "url_options": {
+              "body_content_type": "application/json",
+              "body_type": "raw",
+              "data": "{\"folderIds\": [${LibF5:csv}], \"typeFilter\": [\"FOLDER\"]}",
+              "headers": [],
+              "method": "POST",
+              "params": []
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_NCM}"
+        },
+        "definition": "",
+        "hide": 2,
+        "includeAll": true,
+        "label": "Library folders, level 7",
+        "multi": true,
+        "name": "LibF7",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "t",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "v",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "${DS_NCM}"
+            },
+            "filters": [],
+            "format": "table",
+            "global_query_id": "",
+            "parser": "backend",
+            "root_selector": "($r := ($map($distinct($append(id[resourceType = \"FOLDER\"], parentId[resourceName = \"System\"]).$string($)), function($s){{\"t\": $s, \"v\": $s}})); $exists($r) ? $r : [])",
+            "source": "url",
+            "type": "json",
+            "url": "/api/v1/automationlibrary/folder/items",
+            "url_options": {
+              "body_content_type": "application/json",
+              "body_type": "raw",
+              "data": "{\"folderIds\": [${LibF6:csv}], \"typeFilter\": [\"FOLDER\"]}",
+              "headers": [],
+              "method": "POST",
+              "params": []
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 0,
+        "type": "query"
+      },
+      {
+        "allValue": ".*",
+        "current": {},
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "${DS_NCM}"
+        },
+        "definition": "",
+        "includeAll": true,
+        "multi": true,
+        "name": "Standard",
+        "options": [],
+        "query": {
+          "infinityQuery": {
+            "columns": [
+              {
+                "selector": "Standard Name",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "Standard Name",
+                "text": "__value",
+                "type": "string"
+              }
+            ],
+            "datasource": {
+              "type": "yesoreyeram-infinity-datasource",
+              "uid": "${DS_NCM}"
+            },
+            "filters": [],
+            "format": "table",
+            "global_query_id": "",
+            "parser": "backend",
+            "root_selector": "($r := ($i := $[id.resourceType in [\"CASTANDARD\"]]; $rows := $map($distinct($i.id.resourceKey), function($k){($r := $i[id.resourceKey = $k][0]; {\"Standard Name\": $r.id.resourceName, \"Type\": $r.id.resourceType = \"COMPLIANCE-POLICY\" ? \"Policy\" : $r.id.resourceType = \"CASTANDARD\" ? \"Standard\" : $r.id.resourceType = \"CATEST\" ? \"RegEx\" : $r.id.resourceType = \"ATTRIBUTE-TEST\" ? \"Attribute\" : $r.id.resourceType, \"Folder\": $r.parentId.resourceName, \"Resource Key\": $k})}); $sort($rows, function($a, $b){$lowercase($a.`Standard Name`) > $lowercase($b.`Standard Name`)})); $exists($r) ? $r : [])",
+            "source": "url",
+            "type": "json",
+            "url": "/api/v1/automationlibrary/folder/items",
+            "url_options": {
+              "body_content_type": "application/json",
+              "body_type": "raw",
+              "data": "{\"folderIds\": [${LibF0:csv}, ${LibF1:csv}, ${LibF2:csv}, ${LibF3:csv}, ${LibF4:csv}, ${LibF5:csv}, ${LibF6:csv}, ${LibF7:csv}], \"typeFilter\": [\"CASTANDARD\"]}",
+              "headers": [],
+              "method": "POST",
+              "params": []
+            }
+          },
+          "query": "",
+          "queryType": "infinity"
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 0,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-2d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Standard Definition",
+  "uid": "curated-ncm-rest-2641-standarddefinition",
+  "version": 2,
+  "weekStart": ""
+}

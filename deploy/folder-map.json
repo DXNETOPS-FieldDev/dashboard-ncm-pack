@@ -1,0 +1,31 @@
+{
+  "root": "NetOps NCM",
+  "root_dashboards": [
+    "dane-ncm-dashboard.json"
+  ],
+  "folders": [
+    {
+      "title": "Compliance",
+      "dashboards": [
+        "dane-ncm-compliance-reports.json",
+        "dane-ncm-policy-definition.json",
+        "dane-ncm-standard-definition.json",
+        "dane-ncm-test-definition.json"
+      ]
+    },
+    {
+      "title": "Devices",
+      "dashboards": [
+        "dane-ncm-device-details.json",
+        "dane-ncm-problem-reports.json"
+      ]
+    },
+    {
+      "title": "Events & Jobs",
+      "dashboards": [
+        "dane-ncm-events.json",
+        "dane-ncm-job-details.json"
+      ]
+    }
+  ]
+}

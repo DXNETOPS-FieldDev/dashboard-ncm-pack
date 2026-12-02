@@ -1,0 +1,861 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_NCM",
+      "label": "NCM REST",
+      "description": "",
+      "type": "datasource",
+      "pluginId": "yesoreyeram-infinity-datasource",
+      "pluginName": "Infinity"
+    }
+  ],
+  "__requires": [
+    {
+      "id": "barchart",
+      "name": "Bar chart",
+      "type": "panel",
+      "version": ""
+    },
+    {
+      "id": "grafana",
+      "name": "Grafana",
+      "type": "grafana",
+      "version": "12.0.1"
+    },
+    {
+      "id": "piechart",
+      "name": "Pie chart",
+      "type": "panel",
+      "version": ""
+    },
+    {
+      "id": "timeseries",
+      "name": "Time series",
+      "type": "panel",
+      "version": ""
+    },
+    {
+      "type": "datasource",
+      "id": "yesoreyeram-infinity-datasource",
+      "name": "Infinity",
+      "version": ""
+    }
+  ],
+  "__elements": {},
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_NCM}"
+      },
+      "description": "REST conversion: POST /api/v1/event + client-side groupBy.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [
+            {
+              "options": {
+                "Device": {
+                  "color": "blue",
+                  "index": 0
+                },
+                "Security": {
+                  "color": "red",
+                  "index": 1
+                },
+                "System": {
+                  "color": "yellow",
+                  "index": 2
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.97,
+        "colorByField": "Event Type",
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "orientation": "auto",
+        "showValue": "never",
+        "stacking": "none",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        },
+        "xField": "Event Type",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "pluginVersion": "12.0.1",
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "Event Type",
+              "text": "Event Type",
+              "type": "string"
+            },
+            {
+              "selector": "events",
+              "text": "events",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_NCM}"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "($r := ($contains(\"|${event_type:pipe}|\", \"|SYSTEM|\") ? {\"Event Type\": \"System\", \"events\": totalRecordCount} : []); $exists($r) ? $r : [])",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/event",
+          "url_options": {
+            "body_content_type": "application/json",
+            "body_type": "raw",
+            "data": "{\n \"filter\": {\n  \"filterComponents\": [\n   {\n    \"operator\": \"&&\",\n    \"filterComponents\": [\n     {\n      \"attributeName\": \"EVENT_TYPE\",\n      \"operator\": \"==\",\n      \"value\": \"System\"\n     },\n     {\n      \"attributeName\": \"EVENT_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${event_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"SEVERITY_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${severity_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \">=\",\n      \"value\": \"${__from:date:iso}\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \"<=\",\n      \"value\": \"${__to:date:iso}\"\n     }\n    ]\n   }\n  ]\n },\n \"orderByInfo\": [],\n \"limit\": 0,\n \"offset\": 0\n}",
+            "headers": [],
+            "method": "POST",
+            "params": []
+          }
+        },
+        {
+          "columns": [
+            {
+              "selector": "Event Type",
+              "text": "Event Type",
+              "type": "string"
+            },
+            {
+              "selector": "events",
+              "text": "events",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_NCM}"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "B",
+          "root_selector": "($r := ($contains(\"|${event_type:pipe}|\", \"|SECURITY|\") ? {\"Event Type\": \"Security\", \"events\": totalRecordCount} : []); $exists($r) ? $r : [])",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/event",
+          "url_options": {
+            "body_content_type": "application/json",
+            "body_type": "raw",
+            "data": "{\n \"filter\": {\n  \"filterComponents\": [\n   {\n    \"operator\": \"&&\",\n    \"filterComponents\": [\n     {\n      \"attributeName\": \"EVENT_TYPE\",\n      \"operator\": \"==\",\n      \"value\": \"Security\"\n     },\n     {\n      \"attributeName\": \"EVENT_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${event_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"SEVERITY_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${severity_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \">=\",\n      \"value\": \"${__from:date:iso}\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \"<=\",\n      \"value\": \"${__to:date:iso}\"\n     }\n    ]\n   }\n  ]\n },\n \"orderByInfo\": [],\n \"limit\": 0,\n \"offset\": 0\n}",
+            "headers": [],
+            "method": "POST",
+            "params": []
+          }
+        },
+        {
+          "columns": [
+            {
+              "selector": "Event Type",
+              "text": "Event Type",
+              "type": "string"
+            },
+            {
+              "selector": "events",
+              "text": "events",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_NCM}"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "C",
+          "root_selector": "($r := ($contains(\"|${event_type:pipe}|\", \"|DEVICE|\") ? {\"Event Type\": \"Device\", \"events\": totalRecordCount} : []); $exists($r) ? $r : [])",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/event",
+          "url_options": {
+            "body_content_type": "application/json",
+            "body_type": "raw",
+            "data": "{\n \"filter\": {\n  \"filterComponents\": [\n   {\n    \"operator\": \"&&\",\n    \"filterComponents\": [\n     {\n      \"attributeName\": \"EVENT_TYPE\",\n      \"operator\": \"==\",\n      \"value\": \"Device\"\n     },\n     {\n      \"attributeName\": \"EVENT_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${event_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"SEVERITY_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${severity_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \">=\",\n      \"value\": \"${__from:date:iso}\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \"<=\",\n      \"value\": \"${__to:date:iso}\"\n     }\n    ]\n   }\n  ]\n },\n \"orderByInfo\": [],\n \"limit\": 0,\n \"offset\": 0\n}",
+            "headers": [],
+            "method": "POST",
+            "params": []
+          }
+        }
+      ],
+      "title": "Total Events grouped by System , Security and Device ",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        }
+      ],
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_NCM}"
+      },
+      "description": "REST conversion: POST /api/v1/event + client-side groupBy.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [
+            {
+              "options": {
+                "Error": {
+                  "color": "orange",
+                  "index": 3
+                },
+                "Fatal": {
+                  "color": "red",
+                  "index": 2
+                },
+                "Info": {
+                  "color": "green",
+                  "index": 0
+                },
+                "Warning": {
+                  "color": "yellow",
+                  "index": 1
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.97,
+        "colorByField": "Severity",
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "orientation": "auto",
+        "showValue": "never",
+        "stacking": "none",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        },
+        "xField": "Severity",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "pluginVersion": "12.0.1",
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "Severity",
+              "text": "Severity",
+              "type": "string"
+            },
+            {
+              "selector": "events",
+              "text": "events",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_NCM}"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "($r := ($contains(\"|${severity_type:pipe}|\", \"|INFO|\") ? {\"Severity\": \"Info\", \"events\": totalRecordCount} : []); $exists($r) ? $r : [])",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/event",
+          "url_options": {
+            "body_content_type": "application/json",
+            "body_type": "raw",
+            "data": "{\n \"filter\": {\n  \"filterComponents\": [\n   {\n    \"operator\": \"&&\",\n    \"filterComponents\": [\n     {\n      \"attributeName\": \"SEVERITY_TYPE\",\n      \"operator\": \"==\",\n      \"value\": \"Info\"\n     },\n     {\n      \"attributeName\": \"EVENT_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${event_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"SEVERITY_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${severity_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \">=\",\n      \"value\": \"${__from:date:iso}\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \"<=\",\n      \"value\": \"${__to:date:iso}\"\n     }\n    ]\n   }\n  ]\n },\n \"orderByInfo\": [],\n \"limit\": 0,\n \"offset\": 0\n}",
+            "headers": [],
+            "method": "POST",
+            "params": []
+          }
+        },
+        {
+          "columns": [
+            {
+              "selector": "Severity",
+              "text": "Severity",
+              "type": "string"
+            },
+            {
+              "selector": "events",
+              "text": "events",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_NCM}"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "B",
+          "root_selector": "($r := ($contains(\"|${severity_type:pipe}|\", \"|WARNING|\") ? {\"Severity\": \"Warning\", \"events\": totalRecordCount} : []); $exists($r) ? $r : [])",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/event",
+          "url_options": {
+            "body_content_type": "application/json",
+            "body_type": "raw",
+            "data": "{\n \"filter\": {\n  \"filterComponents\": [\n   {\n    \"operator\": \"&&\",\n    \"filterComponents\": [\n     {\n      \"attributeName\": \"SEVERITY_TYPE\",\n      \"operator\": \"==\",\n      \"value\": \"Warning\"\n     },\n     {\n      \"attributeName\": \"EVENT_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${event_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"SEVERITY_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${severity_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \">=\",\n      \"value\": \"${__from:date:iso}\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \"<=\",\n      \"value\": \"${__to:date:iso}\"\n     }\n    ]\n   }\n  ]\n },\n \"orderByInfo\": [],\n \"limit\": 0,\n \"offset\": 0\n}",
+            "headers": [],
+            "method": "POST",
+            "params": []
+          }
+        },
+        {
+          "columns": [
+            {
+              "selector": "Severity",
+              "text": "Severity",
+              "type": "string"
+            },
+            {
+              "selector": "events",
+              "text": "events",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_NCM}"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "C",
+          "root_selector": "($r := ($contains(\"|${severity_type:pipe}|\", \"|ERROR|\") ? {\"Severity\": \"Error\", \"events\": totalRecordCount} : []); $exists($r) ? $r : [])",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/event",
+          "url_options": {
+            "body_content_type": "application/json",
+            "body_type": "raw",
+            "data": "{\n \"filter\": {\n  \"filterComponents\": [\n   {\n    \"operator\": \"&&\",\n    \"filterComponents\": [\n     {\n      \"attributeName\": \"SEVERITY_TYPE\",\n      \"operator\": \"==\",\n      \"value\": \"Error\"\n     },\n     {\n      \"attributeName\": \"EVENT_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${event_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"SEVERITY_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${severity_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \">=\",\n      \"value\": \"${__from:date:iso}\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \"<=\",\n      \"value\": \"${__to:date:iso}\"\n     }\n    ]\n   }\n  ]\n },\n \"orderByInfo\": [],\n \"limit\": 0,\n \"offset\": 0\n}",
+            "headers": [],
+            "method": "POST",
+            "params": []
+          }
+        },
+        {
+          "columns": [
+            {
+              "selector": "Severity",
+              "text": "Severity",
+              "type": "string"
+            },
+            {
+              "selector": "events",
+              "text": "events",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_NCM}"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "D",
+          "root_selector": "($r := ($contains(\"|${severity_type:pipe}|\", \"|FATAL|\") ? {\"Severity\": \"Fatal\", \"events\": totalRecordCount} : []); $exists($r) ? $r : [])",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/event",
+          "url_options": {
+            "body_content_type": "application/json",
+            "body_type": "raw",
+            "data": "{\n \"filter\": {\n  \"filterComponents\": [\n   {\n    \"operator\": \"&&\",\n    \"filterComponents\": [\n     {\n      \"attributeName\": \"SEVERITY_TYPE\",\n      \"operator\": \"==\",\n      \"value\": \"Fatal\"\n     },\n     {\n      \"attributeName\": \"EVENT_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${event_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"SEVERITY_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${severity_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \">=\",\n      \"value\": \"${__from:date:iso}\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \"<=\",\n      \"value\": \"${__to:date:iso}\"\n     }\n    ]\n   }\n  ]\n },\n \"orderByInfo\": [],\n \"limit\": 0,\n \"offset\": 0\n}",
+            "headers": [],
+            "method": "POST",
+            "params": []
+          }
+        }
+      ],
+      "title": "Events By Severity",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        }
+      ],
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_NCM}"
+      },
+      "description": "REST conversion: POST /api/v1/event + client-side groupBy (top 10).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 11
+      },
+      "id": 3,
+      "options": {
+        "displayLabels": [],
+        "legend": {
+          "calcs": [],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value"
+          ]
+        },
+        "pieType": "donut",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.0.1",
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "metric",
+              "text": "metric",
+              "type": "string"
+            },
+            {
+              "selector": "events",
+              "text": "events",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_NCM}"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "($r := ((($all := auditRecords[$exists(networkId.resourceName)]; $rows := $map($distinct($all.networkId.resourceName), function($k){{\"metric\": $k, \"events\": $count($all[networkId.resourceName = $k])}}); $exists($all) ? $sort($rows, function($a, $b){$a.`events` < $b.`events`}) : []))[[0..9]]); $exists($r) ? $r : [])",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/event",
+          "url_options": {
+            "body_content_type": "application/json",
+            "body_type": "raw",
+            "data": "{\n \"filter\": {\n  \"filterComponents\": [\n   {\n    \"operator\": \"&&\",\n    \"filterComponents\": [\n     {\n      \"attributeName\": \"EVENT_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${event_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"SEVERITY_TYPE\",\n      \"operator\": \"regex\",\n      \"value\": \"^(${severity_type:pipe})$\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \">=\",\n      \"value\": \"${__from:date:iso}\"\n     },\n     {\n      \"attributeName\": \"EVENT_TIME\",\n      \"operator\": \"<=\",\n      \"value\": \"${__to:date:iso}\"\n     }\n    ]\n   }\n  ]\n },\n \"orderByInfo\": [\n  {\n   \"columnType\": \"EVENT_TIME\",\n   \"orderDirection\": \"DESC\"\n  }\n ],\n \"limit\": 10000,\n \"offset\": 0\n}",
+            "headers": [],
+            "method": "POST",
+            "params": []
+          }
+        }
+      ],
+      "title": "Events By Network",
+      "transformations": [],
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_NCM}"
+      },
+      "description": "REST conversion: GET /api/v1/dashboard/eventsSeverityCount/7.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 25,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 11
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "hidden",
+          "placement": "right",
+          "showLegend": false
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.0.1",
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "eventDate",
+              "text": "time",
+              "type": "timestamp"
+            },
+            {
+              "selector": "infoCount",
+              "text": "info",
+              "type": "number"
+            },
+            {
+              "selector": "warningCount",
+              "text": "warning",
+              "type": "number"
+            },
+            {
+              "selector": "errorCount",
+              "text": "error",
+              "type": "number"
+            },
+            {
+              "selector": "fatalCount",
+              "text": "fatal",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_NCM}"
+          },
+          "filters": [],
+          "format": "timeseries",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "json",
+          "url": "/api/v1/dashboard/eventsSeverityCount/7",
+          "url_options": {
+            "data": "",
+            "headers": [],
+            "method": "GET",
+            "params": []
+          }
+        }
+      ],
+      "title": "Events Severity Trend\t",
+      "transformations": [],
+      "type": "timeseries"
+    }
+  ],
+  "schemaVersion": 41,
+  "tags": [
+    "dashboard-ncm-pack"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allowCustomValue": false,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "description": "",
+        "includeAll": true,
+        "label": "Event Type",
+        "multi": true,
+        "name": "event_type",
+        "options": [
+          {
+            "selected": true,
+            "text": "All",
+            "value": "$__all"
+          },
+          {
+            "selected": false,
+            "text": "System",
+            "value": "SYSTEM"
+          },
+          {
+            "selected": false,
+            "text": "Security",
+            "value": "SECURITY"
+          },
+          {
+            "selected": false,
+            "text": "Device",
+            "value": "DEVICE"
+          }
+        ],
+        "query": "System : SYSTEM,Security : SECURITY,Device : DEVICE",
+        "type": "custom"
+      },
+      {
+        "allowCustomValue": false,
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "includeAll": true,
+        "label": "Severity",
+        "multi": true,
+        "name": "severity_type",
+        "options": [
+          {
+            "selected": true,
+            "text": "All",
+            "value": "$__all"
+          },
+          {
+            "selected": false,
+            "text": "Info",
+            "value": "INFO"
+          },
+          {
+            "selected": false,
+            "text": "Warning",
+            "value": "WARNING"
+          },
+          {
+            "selected": false,
+            "text": "Error",
+            "value": "ERROR"
+          },
+          {
+            "selected": false,
+            "text": "Fatal",
+            "value": "FATAL"
+          }
+        ],
+        "query": "Info : INFO,Warning : WARNING,Error : ERROR,Fatal : FATAL",
+        "type": "custom"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Events Reports",
+  "uid": "curated-ncm-rest-2641-eventsreports",
+  "version": 1,
+  "weekStart": ""
+}

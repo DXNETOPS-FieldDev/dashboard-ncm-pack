@@ -1,0 +1,103 @@
+{
+  "name": "dashboard-ncm-pack",
+  "title": "NetOps NCM Pack",
+  "version": "1.0.0",
+  "description": "Network Configuration Management dashboards for DX NetOps NCM (compliance, devices, events, jobs, policies, standards and tests), queried live from the NCM REST API via the Infinity datasource.",
+  "technologies": [
+    "ncm",
+    "ncm-rest"
+  ],
+  "targets": [
+    "enterprise",
+    "portal"
+  ],
+  "requires": {
+    "grafana": ">=12.0.0",
+    "plugins": [
+      {
+        "id": "yesoreyeram-infinity-datasource",
+        "name": "Infinity",
+        "version": ">=3.0.0"
+      }
+    ]
+  },
+  "datasources": [
+    {
+      "input": "DS_NCM",
+      "type": "yesoreyeram-infinity-datasource",
+      "label": "NCM REST",
+      "description": "Infinity datasource for the NCM REST API, base URL ending at /ncm-webapp/rest (e.g. https://<ncm-host>:8880/ncm-webapp/rest), with OAuth2 client credentials against NCM's /api/v1/auth/token. If NCM uses a self-signed certificate, enable Skip TLS Verify: without it every query fails, although the datasource's health check still says OK.",
+      "url_base_path": "/ncm-webapp/rest"
+    }
+  ],
+  "dashboards": [
+    {
+      "slug": "dane-ncm-dashboard",
+      "uid": "curated-ncm-rest-2641-ncmdashboard",
+      "title": "NCM Dashboard",
+      "folder": null,
+      "file": "dashboards/dane-ncm-dashboard.json"
+    },
+    {
+      "slug": "dane-ncm-compliance-reports",
+      "uid": "curated-ncm-rest-2641-compliancereports",
+      "title": "Compliance Reports",
+      "folder": "Compliance",
+      "file": "dashboards/dane-ncm-compliance-reports.json"
+    },
+    {
+      "slug": "dane-ncm-policy-definition",
+      "uid": "curated-ncm-rest-2641-policydefinition",
+      "title": "Policy Definition",
+      "folder": "Compliance",
+      "file": "dashboards/dane-ncm-policy-definition.json"
+    },
+    {
+      "slug": "dane-ncm-standard-definition",
+      "uid": "curated-ncm-rest-2641-standarddefinition",
+      "title": "Standard Definition",
+      "folder": "Compliance",
+      "file": "dashboards/dane-ncm-standard-definition.json"
+    },
+    {
+      "slug": "dane-ncm-test-definition",
+      "uid": "curated-ncm-rest-2641-testdefinition",
+      "title": "Test Definition",
+      "folder": "Compliance",
+      "file": "dashboards/dane-ncm-test-definition.json"
+    },
+    {
+      "slug": "dane-ncm-device-details",
+      "uid": "curated-ncm-rest-2641-devicedetailsrepor",
+      "title": "Device Details Report",
+      "folder": "Devices",
+      "file": "dashboards/dane-ncm-device-details.json"
+    },
+    {
+      "slug": "dane-ncm-problem-reports",
+      "uid": "curated-ncm-rest-2641-ncmproblemreports",
+      "title": "NCMProblemReports",
+      "folder": "Devices",
+      "file": "dashboards/dane-ncm-problem-reports.json"
+    },
+    {
+      "slug": "dane-ncm-events",
+      "uid": "curated-ncm-rest-2641-eventsreports",
+      "title": "Events Reports",
+      "folder": "Events & Jobs",
+      "file": "dashboards/dane-ncm-events.json"
+    },
+    {
+      "slug": "dane-ncm-job-details",
+      "uid": "curated-ncm-rest-2641-jobdetailsreport",
+      "title": "Job Details Report",
+      "folder": "Events & Jobs",
+      "file": "dashboards/dane-ncm-job-details.json"
+    }
+  ],
+  "source": {
+    "repo": "DXNETOPS-FieldDev/netops-dashboard-studio",
+    "commit": "ffe58ad763d5b9fd57b115973157a465333320f7"
+  },
+  "verified_with": null
+}
