@@ -1,7 +1,7 @@
 {
   "name": "dashboard-ncm-pack",
   "title": "NetOps NCM Pack",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Network Configuration Management dashboards for DX NetOps NCM (compliance, devices, events, jobs, policies, standards and tests), queried live from the NCM REST API via the Infinity datasource.",
   "technologies": [
     "ncm",
