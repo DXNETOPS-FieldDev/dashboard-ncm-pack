@@ -11,7 +11,7 @@ NCM at a glance: devices by compliance severity, compliance status, device class
 
 **Answers:** NCM at a glance: devices by compliance severity, compliance status, device class and vendor
 
-`curated-ncm-rest-2641-ncmdashboard` · folder *NetOps NCM* · [dashboard JSON](../dashboards/dane-ncm-dashboard.json) · [guide](dane-ncm-dashboard.md)
+`curated-ncm-rest-2641-ncmdashboard` · folder *NetOps NCM (Pack)* · [dashboard JSON](../dashboards/dane-ncm-dashboard.json) · [guide](dane-ncm-dashboard.md)
 
 ---
 

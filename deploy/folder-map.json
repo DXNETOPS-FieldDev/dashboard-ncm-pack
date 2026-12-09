@@ -1,5 +1,5 @@
 {
-  "root": "NetOps NCM",
+  "root": "NetOps NCM (Pack)",
   "root_dashboards": [
     "dane-ncm-dashboard.json"
   ],
